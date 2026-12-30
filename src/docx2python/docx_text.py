@@ -179,6 +179,20 @@ class TagRunner:
         self.tables.end_comment_range(tree.attrib[qn(tree, "w:id")])
         return False
 
+    def _open_move_from(self, tree: EtreeElement) -> bool:
+        """Skip the source of a tracked move. Its text is read from w:moveTo.
+
+        A comment range may start or end inside the skipped element, so those
+        markers are still processed.
+        """
+        for elem in tree.iter():
+            tag = get_prefixed_tag(elem)
+            if tag == Tags.COMMENT_RANGE_START.value:
+                _ = self._open_comment_range_start(elem)
+            elif tag == Tags.COMMENT_RANGE_END.value:
+                _ = self._open_comment_range_end(elem)
+        return False
+
     def _open_comment_range_start(self, tree: EtreeElement) -> bool:
         """Open a comment range."""
         self.tables.start_comment_range(tree.attrib[qn(tree, "w:id")])

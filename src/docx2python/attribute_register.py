@@ -304,6 +304,7 @@ class Tags(str, Enum):
     IMAGEDATA = "v:imagedata"
     IMAGE_ALT = "wp:docPr"
     MATH = "m:oMath"
+    MOVE_FROM = "w:moveFrom"
     NO_BREAK_HYPHEN = "w:noBreakHyphen"
     PARAGRAPH = "w:p"
     PAR_PROPERTIES = "w:pPr"
