@@ -326,8 +326,14 @@ class TagRunner:
         return True
 
     def _open_tab(self, tree: EtreeElement) -> bool:
-        """Open a tab."""
-        _ = tree
+        """Open a tab.
+
+        In paragraph properties, `w:tab` elements inside a `w:tabs` element define the
+        positions of the tab stops. These are not tab characters.
+        """
+        parent = tree.getparent()
+        if parent is not None and get_prefixed_tag(parent) == "w:tabs":
+            return False
         self.tables.insert_text_as_new_run("\t")
         return True
 
