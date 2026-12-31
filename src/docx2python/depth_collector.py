@@ -206,12 +206,14 @@ class DepthCollector:
         self.comment_ranges[id_] = (cruns, cruns)
 
     def end_comment_range(self, id_: str) -> None:
-        """Start a comment range at the given address.
+        """End a comment range at the given address.
 
         :param id_: the `w:id` of the `w:commentRangeEnd` element
+
+        The range will be empty if there was no matching `w:commentRangeStart`.
         """
         cruns = self._count_runs()
-        beg = self.comment_ranges[id_][0]
+        beg, _ = self.comment_ranges.get(id_, (cruns, cruns))
         self.comment_ranges[id_] = (beg, cruns)
 
     @staticmethod
