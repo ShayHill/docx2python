@@ -175,12 +175,15 @@ class BulletGenerator:
         :param paragraph: <w:p> xml element
         :return: numId (which list), ilvl (indentation level)
 
-        This will return None, None, None if the paragraph is not numbered.
+        This will return None, None if the paragraph is not numbered. Word writes numId
+        0 where the numbering of a paragraph style has been removed from a paragraph.
         """
         numPr = self._get_numPr(paragraph)
         if numPr is None:
             return None, None
         numId = self._get_numId(numPr)
+        if numId == "0":
+            return None, None
         ilvl = self._get_ilvl(numPr)
         if numId is None or ilvl is None:
             return numId, ilvl
