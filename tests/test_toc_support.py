@@ -36,7 +36,7 @@ class TestTocText:
         extraction = docx2python(RESOURCES / "zen_of_python.docx")
         assert extraction.document_runs == [
             [
-                [[["Contents"], ["\t", "Beautiful is better than ugly.\t1"], []]],
+                [[["Contents"], ["Beautiful is better than ugly.\t1"], []]],
                 [
                     [
                         [],
