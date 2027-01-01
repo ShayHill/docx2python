@@ -191,6 +191,34 @@ def get_paragraph_formatting(
     return _format_Pr_into_html({get_pStyle(paragraph_element): None}, xml2html)
 
 
+_OFF_VALUES = {"0", "false", "off"}
+
+# Values for which a format is present in the xml but turned off. These are written to
+# override a style, or to state the default.
+_TAG2OFF_VALUES = {
+    "b": _OFF_VALUES,
+    "i": _OFF_VALUES,
+    "strike": _OFF_VALUES,
+    "smallCaps": _OFF_VALUES,
+    "caps": _OFF_VALUES,
+    "u": {"none"},
+    "vertAlign": {"baseline"},
+    "highlight": {"none"},
+    "color": {"auto"},
+}
+
+
+def _is_turned_off(tag: str, val: str | None) -> bool:
+    """Is a format explicitly turned off?
+
+    :param tag: local name of a format element (e.g., 'b')
+    :param val: value of the `w:val` attribute, if any
+    :return: True for, e.g., ``<w:b w:val="0"/>`` or ``<w:u w:val="none"/>``. False
+        for, e.g., ``<w:b/>`` or ``<w:b w:val="1"/>``
+    """
+    return val in _TAG2OFF_VALUES.get(tag, ())
+
+
 def _format_Pr_into_html(
     Pr2val: dict[str, str | None], xml2html: dict[str, HtmlFormatter]
 ) -> list[str]:
@@ -222,6 +250,8 @@ def _format_Pr_into_html(
     con_pro2for: defaultdict[tuple[str | None, str | None], list[str]]
     con_pro2for = defaultdict(list)
     for tag, val in ((k, v) for k, v in Pr2val.items() if k in xml2html):
+        if _is_turned_off(tag, val):
+            continue
         formatter, container, property_ = xml2html[tag]
         con_pro2for[(container, property_)].append(formatter(tag, val or ""))
 
