@@ -49,7 +49,7 @@ from docx2python.depth_collector import get_par_strings
 from docx2python.docx_context import collect_docProps
 from docx2python.docx_text import flatten_text, new_depth_collector
 from docx2python.iterators import enum_at_depth, get_html_map, iter_at_depth
-from docx2python.namespace import get_attrib_by_qn
+from docx2python.namespace import get_attrib_by_qn, qn
 
 if TYPE_CHECKING:
     import os
@@ -409,19 +409,14 @@ class DocxContent:
         """Get comments from the docx file.
 
         :return: tuples of (reference_text, author, date, comment_text)
+
+        The reference text is empty for a comment at a point in the text instead of
+        a range. The date is optional in a docx file and will be empty if missing.
         """
         office_document = self.docx_reader.file_of_type("officeDocument")
         depth_collector = office_document.depth_collector
         comment_ranges = depth_collector.comment_ranges
         comment_elements = self.docx_reader.comments
-
-        if len(comment_ranges) != len(comment_elements):
-            msg = (
-                "comment_ranges and comment_elements have different lengths. "
-                + "Failed to extract comments."
-            )
-            warn(msg, stacklevel=2)
-            return []
 
         if not comment_elements:
             return []
@@ -436,13 +431,13 @@ class DocxContent:
         for comment in comment_elements:
             id_ = get_attrib_by_qn(comment, "w:id")
             author = get_attrib_by_qn(comment, "w:author")
-            date = get_attrib_by_qn(comment, "w:date")
+            date = str(comment.attrib.get(qn(comment, "w:date"), ""))
 
             tree = new_depth_collector(comments_file, comment).tree_text
             tree_pars = ["".join(x) for x in iter_at_depth(tree, 4)]
             comment_text = "\n\n".join(tree_pars)
 
-            beg_ref, end_ref = comment_ranges[id_]
+            beg_ref, end_ref = comment_ranges.get(id_, (0, 0))
             reference = "".join(y for _, y in all_runs[beg_ref:end_ref])
 
             comments.append((reference, author, date, comment_text))
