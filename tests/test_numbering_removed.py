@@ -9,6 +9,8 @@ from __future__ import annotations
 import io
 import zipfile
 
+import pytest
+
 from docx2python import docx2python
 from tests.conftest import RESOURCES
 
@@ -68,6 +70,12 @@ def test_numbering_removed() -> None:
 
 def test_libreoffice_conversion() -> None:
     """The cells of a table do not start with a bullet."""
-    with docx2python(RESOURCES / "libreoffice_conversion.docx") as content:
+    with (
+        docx2python(RESOURCES / "libreoffice_conversion.docx") as content,
+        pytest.warns(
+            UserWarning,
+            match="chineseCountingThousand numbering format not implemented",
+        ),
+    ):
         rows = [row for table in content.body for row in table]
     assert [["序号"], ["岗位"], ["人数"], ["备注"]] in rows

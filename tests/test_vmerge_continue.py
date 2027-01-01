@@ -68,7 +68,13 @@ def test_vertically_merged_cells(continued: str) -> None:
 
 def test_libreoffice_conversion() -> None:
     """The cell to the left of these two rows is one merged cell."""
-    with docx2python(RESOURCES / "libreoffice_conversion.docx") as content:
+    with (
+        docx2python(RESOURCES / "libreoffice_conversion.docx") as content,
+        pytest.warns(
+            UserWarning,
+            match="chineseCountingThousand numbering format not implemented",
+        ),
+    ):
         rows = [row for table in content.body for row in table]
     names = [row[0] for row in rows if len(row) > 1 and row[1] == ["帐  号"]]
     assert names == [["开户银行"]]
