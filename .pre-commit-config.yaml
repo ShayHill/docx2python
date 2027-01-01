@@ -29,6 +29,9 @@ repos:
     - id: mixed-line-ending
     - id: requirements-txt-fixer
     - id: trailing-whitespace
+    - id: name-tests-test
+      args:
+      - --pytest-test-first
     - id: no-commit-to-branch
     - id: pretty-format-json
       args: ['--autofix']
@@ -36,7 +39,7 @@ repos:
         # files: .pre-commit-config.yaml
 
 - repo: https://github.com/pre-commit/mirrors-mypy
-  rev: v2.4.0
+  rev: v2.5.0
   hooks:
   - id: mypy
     name: mypy
@@ -55,7 +58,7 @@ repos:
   rev: v3.22.0
   hooks:
   - args:
-    - --py310-plus
+    - --py311-plus
     id: pyupgrade
 
 - repo: https://github.com/Lucas-C/pre-commit-hooks
@@ -63,10 +66,45 @@ repos:
   hooks:
   - id: remove-tabs
 
+# - repo: https://github.com/commitizen-tools/commitizen
+#   rev: v2.40.0
+#   hooks:
+#   - id: commitizen
+
+# # This will only work with pylint installed in the venv
+# - repo: local
+#   hooks:
+#   - id: pylint
+#     exclude: "tests"
+#     name: pylint
+#     entry: ./.venv/Scripts/pylint.exe
+#     language: system
+#     types: [python]
+#     args:
+#     - --ignore-patterns=.venv
+#     - --good-names=i,j,_,f
+#     # - --disable=protected-access
+#     # - --disable=no-member
+#     # - --disable=import-error
+#     # - --disable=no-name-in-module
+#     - --disable=redundant-returns-doc # many false positives
+#     - --disable=too-many-arguments
+#     - --disable=too-many-instance-attributes
+#     - --disable=redefined-builtin # sticking with edge.next
+#     - --disable=invalid-name # for _TMeshElem and similar type hints
+#     - --disable=useless-return # conflicts with mypy
+#     - --disable=assignment-from-no-return # prevents overloading Attrib methods to only raise an Exception
+#     - --disable=useless-parent-delegation
+#     - --disable=R0801 # Similar lines in multiple files
+#     - --load-plugins=pylint.extensions.docparams
+#     - --accept-no-param-doc=n
+#     - --accept-no-raise-doc=n
+#     - --accept-no-return-doc=n
+#     - --accept-no-yields-doc=n
 
 # ruff config (select/ignore/fixable/target-version) lives in pyproject.toml
 - repo: https://github.com/charliermarsh/ruff-pre-commit
-  rev: 'v0.17.3'
+  rev: 'v0.17.8'
   hooks:
     - id: ruff
       args: ["--fix"]
@@ -75,6 +113,6 @@ repos:
 
 # basedpyright config (select/ignore/fixable/target-version) lives in pyproject.toml
 - repo: https://github.com/DetachHead/basedpyright-pre-commit-mirror
-  rev: 1.40.2
+  rev: 1.40.3
   hooks:
   - id: basedpyright
