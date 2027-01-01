@@ -1,6 +1,6 @@
 [project]
 name = "docx2python"
-version = "3.7.3"
+version = "3.8.0"
 description = "Extract content from docx files"
 readme = "README.md"
 license-files = ["LICENSE"]
@@ -41,7 +41,7 @@ dev = [
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "3.7.3"
+version = "3.8.0"
 tag_format = "$version"
 major-version-zero = true
 version_files = ["pyproject.toml:^version"]
