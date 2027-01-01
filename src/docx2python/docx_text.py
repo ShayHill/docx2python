@@ -24,7 +24,7 @@ from docx2python.namespace import qn
 from docx2python.text_runs import gather_Pr
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
@@ -102,10 +102,7 @@ def _get_text_below(file: File, root: EtreeElement) -> str:
     :param root: the root element of the document
     :return: a string of all text in the document
     """
-    content_beneath_root = [
-        x for y in [get_file_text(file, z) for z in root] for x in y
-    ]
-    return flatten_text(content_beneath_root)
+    return flatten_text(get_par_strings(_collect_elems(file, root).tree))
 
 
 class TagRunner:
@@ -265,7 +262,13 @@ class TagRunner:
         return True
 
     def _open_hyperlink(self, tree: EtreeElement) -> bool:
-        """Open a hyperlink."""
+        """Open a hyperlink.
+
+        The link is inserted as one run, so a comment on a part of the link refers to
+        the whole link.
+        """
+        for elem in tree.iter(qn(tree, "w:commentRangeStart")):
+            _ = self._open_comment_range_start(elem)
         text = _get_text_below(self.file, tree)
         try:
             rId = tree.attrib[qn(tree, "r:id")]
@@ -276,6 +279,8 @@ class TagRunner:
             self.tables.insert_text_as_new_run(f'<a href="{link}">{text}</a>')
         except KeyError:
             self.tables.insert_text_as_new_run(text)
+        for elem in tree.iter(qn(tree, "w:commentRangeEnd")):
+            _ = self._open_comment_range_end(elem)
         return False
 
     def _open_form_checkbox(self, tree: EtreeElement) -> bool:
@@ -412,6 +417,16 @@ def new_depth_collector(file: File, root: EtreeElement | None = None) -> DepthCo
     formatting.
     """
     root = root if root is not None else file.root_element
+    return _collect_elems(file, [root])
+
+
+def _collect_elems(file: File, elems: Iterable[EtreeElement]) -> DepthCollector:
+    """Populate one DepthCollector instance with text from consecutive elements.
+
+    :param file: File instance from which text will be extracted.
+    :param elems: elements to read, one after the other
+    :return: DepthCollector instance with the text of all elements
+    """
     tag_runner = TagRunner(file)
 
     def branches(tree: EtreeElement) -> None:
@@ -428,7 +443,8 @@ def new_depth_collector(file: File, root: EtreeElement | None = None) -> DepthCo
 
         tag_runner.close(tree)
 
-    branches(root)
+    for elem in elems:
+        branches(elem)
 
     if tag_runner.tables.queued_runs:
         _ = tag_runner.tables.commence_paragraph()
