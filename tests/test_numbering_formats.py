@@ -28,6 +28,12 @@ class TestLowerLetter:
         assert lower_letter(26) == "z"
         assert lower_letter(27) == "aa"
 
+    def test_repeat_letter_after_z(self) -> None:
+        """Repeat the letter like Word does: aa, bb ... zz, aaa"""
+        assert lower_letter(28) == "bb"
+        assert lower_letter(52) == "zz"
+        assert lower_letter(53) == "aaa"
+
     def test_zero(self) -> None:
         """Raise a value error for < 1"""
         with pytest.raises(ValueError, match="not defined for this numbering"):
