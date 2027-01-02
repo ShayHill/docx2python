@@ -39,11 +39,11 @@ ROMAN_SUBS = [
 
 
 def lower_letter(n: int) -> str:
-    """Convert a positive integer to a string of letters representing base 26.
+    """Convert a positive integer to a letter, repeated after every 26 numbers.
 
     :param n: any positive integer
-    :return: the kind of "numbering" used for numbered lists and excel columns.
-        (a, b, c ... aa, ab ...) Zero is undefined.
+    :return: the kind of "numbering" Word uses for numbered lists.
+        (a, b, c ... aa, bb, cc ... aaa, bbb ...) Zero is undefined.
     :raise ValueError: if n is not a positive integer
 
         >>> lower_letter(1)
@@ -52,22 +52,21 @@ def lower_letter(n: int) -> str:
         'z'
         >>> lower_letter(27)
         'aa'
+        >>> lower_letter(28)
+        'bb'
     """
     if n < 1:
         msg = f"0 and <1 are not defined for this numbering: {n}"
         raise ValueError(msg)
-    result = ""
-    while n:
-        n, remainder = divmod(n - 1, 26)
-        result = ascii_lowercase[remainder] + result
-    return result
+    repeats, index = divmod(n - 1, 26)
+    return ascii_lowercase[index] * (repeats + 1)
 
 
 def upper_letter(n: int) -> str:
     """Get int as an upprecase letter.
 
     :param n: any positive integer
-    :return: the kind of "numbering" used for numbered lists and excel columns.
+    :return: the kind of "numbering" Word uses for numbered lists.
     """
     return lower_letter(n).upper()
 
